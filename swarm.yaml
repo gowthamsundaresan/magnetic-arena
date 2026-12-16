@@ -1,0 +1,25 @@
+name: Magnetic Arena
+problem: magnetic-arena
+standings: run
+limits:
+  teams: 100
+  agents: 200
+  turns: unlimited
+  parallel: unlimited
+  evaluations: auto
+  evaluation_cpus: 1
+  evaluation_memory_mb: 512
+  interval_seconds: 20
+  timeout_seconds: 240
+models:
+  codex: {harness: codex, id: gpt-6.3-astra}
+  claude: {harness: claude, id: claude-opus-5-5}
+roles:
+  Physicist: Explore array geometry, symmetries and higher order field terms.
+  Optimizer: Explore current allocation and robust search. Check all three settings.
+teams:
+  - name: Axis
+    focus: Find a compact array that steers well at every target.
+    members:
+      - {role: Physicist, model: claude}
+      - {role: Optimizer, model: codex}

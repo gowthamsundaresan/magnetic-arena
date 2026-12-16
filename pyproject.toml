@@ -1,0 +1,25 @@
+[project]
+name = "magnetic-arena"
+version = "0.1.0"
+description = "Benchmark robust low-field localization with one steerable coil array"
+requires-python = ">=3.13,<3.14"
+dependencies = ["numpy>=2.2,<3", "scipy>=1.15,<2"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.12"]
+build-backend = "uv_build"
+
+[project.scripts]
+magnetic-arena = "magnetic_arena.cli:main"
+
+[project.entry-points."agent_swarm.problems"]
+magnetic-arena = "magnetic_arena.swarm:MagneticArena"
+
+[tool.agent-swarm]
+config = "swarm.yaml"
+
+[dependency-groups]
+dev = ["ruff>=0.15", "pytest>=8"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]

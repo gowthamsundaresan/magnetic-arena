@@ -1,0 +1,17 @@
+.venv/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+dist/
+*.egg-info/
+.DS_Store
+.env*
+.swarm/
+runs/
+results/
+solutions/
+*.sqlite*
+*.npy
+*.npz
+*.json
+*.jsonl
