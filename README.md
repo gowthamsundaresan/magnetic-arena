@@ -20,7 +20,7 @@ Edit the exported `rings` and `currents`. Lower `worst_spill` wins when `feasibl
 
 ## Run with Agent Swarm
 
-Clone [Agent Swarm](https://github.com/gowthamsundaresan/agent-swarm/tree/5ac1f969a9898309276726d953f16350fa5b8672) beside this checkout. Choose available models in [pilot](configs/pilot.yaml) or [league](configs/league.yaml). Both run continuously using your accounts until paused or stopped.
+Clone [Agent Swarm](https://github.com/gowthamsundaresan/agent-swarm/tree/d836d7321e803bb280d5e742fe30483d2daa98f3) beside this checkout. Choose available models in [pilot](configs/pilot.yaml) or [league](configs/league.yaml). The league assigns literature searches on field shaping, coil design and physical limits. The pilot skips these assignments. Both run continuously using your accounts until paused or stopped.
 
 ```sh
 uv run --locked --with-editable ../agent-swarm swarm check configs/pilot.yaml

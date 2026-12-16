@@ -1,6 +1,22 @@
 name: Magnetic Arena
 problem: magnetic-arena
 standings: run
+research:
+  directions:
+    - >-
+      Search magnetic hyperthermia and magnetic particle imaging for nonlinear
+      gradients that shape a spherical field-free region. Test whether coaxial
+      rings can reproduce the shape while preserving coverage at every shift.
+    - >-
+      Find selection-field generators for magnetic particle imaging that optimize
+      coil geometry, power and field-free point steering. Compare inverse design
+      methods under equal copper and the per-setting loss limit. Recompute spill
+      before comparing adapted designs.
+    - >-
+      Search magnetic trapping and magnetostatic inverse design for performance
+      bounds under power constraints. Check whether local gradient or curvature
+      bounds imply a volume bound across three settings with shared coils.
+      Give a checkable derivation or a counterexample.
 limits:
   teams: 100
   agents: 200

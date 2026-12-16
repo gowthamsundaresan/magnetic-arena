@@ -65,3 +65,25 @@ def test_contract_and_batch():
     assert result[1] == evaluate(reference(), "dev")
     with pytest.raises(ValueError):
         batch.arguments(candidates=[{}] * 33)
+
+
+def test_league_research_assignments(tmp_path):
+    from agent_swarm.config import Config
+    from agent_swarm.problem import resolve
+    from agent_swarm.providers import prompt
+    from agent_swarm.store import Store
+    from agent_swarm.tools import Turn
+
+    configs = Path(__file__).parents[2] / "configs"
+    assert Config.load(configs / "pilot.yaml").research is None
+    cfg = Config.load(configs / "league.yaml")
+    problem = resolve(cfg.problem)
+    store = Store(tmp_path / "league.sqlite", cfg, problem, False)
+    assigned = []
+    while actor := store.claim():
+        if "report_literature" in Turn(store, actor, False).tools:
+            text = prompt(cfg, actor, problem.describe(), store.context(actor["id"]))
+            assert actor["literature"] in text
+            assigned.append(actor["literature"])
+    assert assigned == cfg.research.directions
+    assert len(assigned) == 3
