@@ -4,16 +4,27 @@ from agent_swarm.problem import Baseline, Problem, ProblemTool
 from agent_swarm.reporting import Presentation
 from pydantic import BaseModel, ConfigDict, Field
 
-from .benchmark import VERSION, design, evaluate, reference, validate
+from .benchmark import design, evaluate, reference, validate
+from .rules import RULES, contract
 
 
-class Trial(BaseModel):
+class Request(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Batch(Request):
+    candidates: list[dict] = Field(min_length=1, max_length=32)
+
+
+def scan(args):
+    return [replay(Trial(candidate=c)) for c in args.candidates]
+
+
+class Trial(Request):
     candidate: dict
 
 
-class Steering(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+class Steering(Request):
     rings: list[list[float]] = Field(min_length=2, max_length=8)
     gradients: list[float] = Field(min_length=3, max_length=3)
 
@@ -34,23 +45,17 @@ def steer_trial(args):
 
 
 class MagneticArena(Problem):
-    version = VERSION
+    version = RULES.version
 
     def describe(self):
         return (
-            "Minimize worst low-field spill in target volumes across z=-25,0,25 mm. "
-            "One fixed array, three current vectors. Submit JSON with rings (2–8 [radius,z] "
-            "mm pairs, radius 60..110, z -100..100, pairwise separation >=12 mm) and "
-            "currents (3 rows in target order, signed ampere-turns per ring, abs <=1800). "
-            "Each row gets 120 W using equal shares of 50 cm³ copper, loss=sum(1.72e-8 * "
-            "(2*pi*radius_m*current)^2 / (5e-5 / ring_count)). Score the full cylinder "
-            "r<=50, |z|<=80 mm. Selection weight clip((1.2-|B_mT|)/0.4,0,1). "
-            "Each 10 mm radius sphere needs mean weight >=0.95 at axial offsets from -1 to "
-            "+1 mm, with spill <=100. Lower worst external weighted volume / sphere volume "
-            "wins. Official grids 0.5 and 0.25 mm. Use problem_steer for least-loss currents "
-            "given rings and three gradients (try 0.09 mT/mm), problem_replay for arbitrary "
-            "currents. Both preview on 1 mm only. Allow margin. Share ideas and submit "
-            "complete candidates."
+            "Minimize worst spill using one fixed array and three current vectors. "
+            "Call problem_rules for bounds, grids and the reference candidate. "
+            "rings are [radius,z] pairs in mm. currents are signed ampere-turns in ring order, one row per target. "
+            "Selection weight drops linearly from full_weight_mt to zero_weight_mt. "
+            "Coverage is mean weight inside the target. Spill is weighted external volume divided by target volume. "
+            "Use problem_steer for least-loss currents, problem_replay or problem_scan for development scores. "
+            "Submit a complete candidate. Share transferable findings."
         )
 
     def presentation(self):
@@ -84,6 +89,16 @@ class MagneticArena(Problem):
         )
 
     def tools(self):
+        yield ProblemTool(
+            "rules",
+            "Read scoring rules, grids and control design.",
+            Request,
+            lambda _: dict(rules=contract(), reference=reference()),
+            allow_supervisor=True,
+        )
+        yield ProblemTool(
+            "scan", "Score up to 32 development candidates in order.", Batch, scan
+        )
         yield ProblemTool(
             "steer",
             "Preview minimum-loss steering. Pass rings and three signed axial gradients in mT/mm.",

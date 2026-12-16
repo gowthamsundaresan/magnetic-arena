@@ -1,0 +1,48 @@
+name: Magnetic Arena
+problem: magnetic-arena
+standings: run
+limits:
+  teams: 100
+  agents: 200
+  turns: unlimited
+  parallel: unlimited
+  evaluations: auto
+  evaluation_cpus: 1
+  evaluation_memory_mb: 512
+  supervisor_interval_seconds: 300
+  interval_seconds: 30
+  timeout_seconds: 300
+models:
+  codex: {harness: codex, id: gpt-6.3-astra}
+  claude: {harness: claude, id: claude-opus-5-5}
+supervisor: codex
+roles:
+  Physicist: Explore array geometry and field symmetry. Share reproducible improvements.
+  Optimizer: Tune current vectors with scan and replay. Check every position.
+  Analyst: Identify active constraints and test numerical robustness.
+teams:
+  - name: Axis
+    focus: Find the best symmetric pair and quantify the benefit of extra rings.
+    members:
+      - {role: Physicist, model: claude}
+      - {role: Optimizer, model: codex}
+  - name: Meridian
+    focus: Optimize asymmetric layouts and compare with mirrored controls.
+    members:
+      - {role: Analyst, model: codex}
+      - {role: Physicist, model: claude}
+  - name: Harmonic
+    focus: Shape higher spatial derivatives while preserving center and gradient constraints.
+    members:
+      - {role: Physicist, model: codex}
+      - {role: Optimizer, model: claude}
+  - name: Offset
+    focus: Study deliberate offsets from nominal field zeros and perturbation margins.
+    members:
+      - {role: Analyst, model: claude}
+      - {role: Optimizer, model: codex}
+  - name: Aperture
+    focus: Explore mixed radii, ring counts and trade-offs in loss allocation.
+    members:
+      - {role: Optimizer, model: claude}
+      - {role: Physicist, model: codex}

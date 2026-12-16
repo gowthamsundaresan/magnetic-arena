@@ -3,9 +3,10 @@ from functools import lru_cache
 import numpy as np
 from scipy.special import ellipe, ellipk
 
+from .rules import RULES
+
 
 def loop(radius, center, r, z):
-    """Radial and axial mT per ampere-turn for a coaxial filament, lengths in mm."""
     r, x = np.broadcast_arrays(np.asarray(r, float), np.asarray(z, float) - center)
     rr = radius**2
     d2 = (radius + r) ** 2 + x**2
@@ -22,8 +23,10 @@ def loop(radius, center, r, z):
 
 @lru_cache(maxsize=3)
 def grid(step):
-    r = np.arange(step / 2, 50, step)[None, :]
-    z = np.arange(-80 + step / 2, 80, step)[:, None]
+    r = np.arange(step / 2, RULES.cylinder_radius_mm, step)[None, :]
+    z = np.arange(
+        -RULES.cylinder_half_length_mm + step / 2, RULES.cylinder_half_length_mm, step
+    )[:, None]
     area = 2 * r * step
     return r, z, area
 
@@ -35,13 +38,11 @@ def basis(radius, center, step):
 
 
 def loss_weights(rings):
-    """Ideal equal shares of 50 cm³ copper, using mean circumference."""
     length = 2 * np.pi * np.array([a for a, _ in rings]) / 1000
-    return 1.72e-8 * length**2 * len(rings) / 5e-5
+    return RULES.resistivity_ohm_m * length**2 * len(rings) / RULES.copper_m3
 
 
 def steer(rings, position, gradient):
-    """Minimum loss currents with a zero and given axial derivative at position."""
     a, z = np.asarray(rings, float).T
     x = position - z
     f = 0.2 * np.pi * a * a / (x * x + a * a) ** 1.5

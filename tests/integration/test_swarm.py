@@ -13,7 +13,7 @@ def test_adapter(tmp_path):
     from agent_swarm.store import Store
     from agent_swarm.tools import Turn
 
-    config = Config.load(Path(__file__).parents[1] / "swarm.yaml")
+    config = Config.load(Path(__file__).parents[2] / "configs" / "pilot.yaml")
     problem = resolve(config.problem)
     _, score = checked_baseline(problem)
     assert not improves(problem, score, score)
@@ -48,3 +48,20 @@ def test_adapter(tmp_path):
     publish(store)
     assert store.snapshot()["score"] == score
     assert Store(path, config, problem, False).snapshot()["score"] == score
+
+
+def test_contract_and_batch():
+    from agent_swarm.problem import registered_tools, resolve
+
+    from magnetic_arena.benchmark import evaluate, reference
+    from magnetic_arena.rules import contract
+
+    tools = registered_tools(resolve("magnetic-arena"))
+    rules = tools["rules"]
+    assert rules.run(rules.arguments()) == dict(rules=contract(), reference=reference())
+    batch = tools["scan"]
+    result = batch.run(batch.arguments(candidates=[{}, reference()]))
+    assert "error" in result[0]
+    assert result[1] == evaluate(reference(), "dev")
+    with pytest.raises(ValueError):
+        batch.arguments(candidates=[{}] * 33)

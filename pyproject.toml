@@ -16,10 +16,15 @@ magnetic-arena = "magnetic_arena.cli:main"
 magnetic-arena = "magnetic_arena.swarm:MagneticArena"
 
 [tool.agent-swarm]
-config = "swarm.yaml"
+config = "configs/league.yaml"
 
 [dependency-groups]
-dev = ["ruff>=0.15", "pytest>=8"]
+dev = [
+    "ruff>=0.15",
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "pygments>=2.19,<3",
+]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
