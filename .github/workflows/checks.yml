@@ -1,0 +1,23 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
+      - run: uv run --locked python -m pytest -q
+      - run: uv build --wheel
+      - uses: actions/checkout@v4
+        with:
+          repository: gowthamsundaresan/agent-swarm
+          ref: 5ac1f969a9898309276726d953f16350fa5b8672
+          path: .swarm/controller
+          persist-credentials: false
+      - run: uv run --locked --with-editable .swarm/controller python -m pytest -q tests/integration
+      - run: uv run --locked --with-editable .swarm/controller swarm check configs/league.yaml
