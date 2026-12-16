@@ -11,9 +11,11 @@ build-backend = "uv_build"
 
 [project.scripts]
 magnetic-arena = "magnetic_arena.cli:main"
+magnetic-lean = "magnetic_arena.lean:main"
 
 [project.entry-points."agent_swarm.problems"]
 magnetic-arena = "magnetic_arena.swarm:MagneticArena"
+magnetic-arena-lean = "magnetic_arena.formal:FormalArena"
 
 [tool.agent-swarm]
 config = "configs/league.yaml"

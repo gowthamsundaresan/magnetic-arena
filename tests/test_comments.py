@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = {
     "py": "python",
     "pyi": "python",
+    "lean": "lean4",
     "sh": "bash",
     "bash": "bash",
     "zsh": "bash",

@@ -29,6 +29,8 @@ uv run --locked --with-editable ../agent-swarm swarm run configs/pilot.yaml --st
 
 Use the [local dashboard](http://127.0.0.1:8790). Keep each run in a separate ignored directory. The CLI also accepts an exported Swarm `solution.json` and recomputes its score.
 
+[Check a result in Lean](docs/lean.md) using an explicit proof and the optional formal evaluator.
+
 ## Contribute
 
 ```sh
