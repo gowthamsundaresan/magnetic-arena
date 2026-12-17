@@ -181,3 +181,43 @@ def test_only_equal_certified_bounds_can_establish_optimality():
     assert Proposition(**data).category() == "upper"
     assert Proposition(**data, lower_ppm=1).category() == "interval"
     assert Proposition(**data, lower_ppm=4317000).category() == "optimum"
+
+
+def test_certificate_is_resolved_by_the_problem(tmp_path, monkeypatch):
+    from agent_swarm.config import Config
+    from agent_swarm.store import Store
+    from agent_swarm.tools import Turn
+
+    from magnetic_arena.swarm import MagneticArena
+
+    monkeypatch.setenv("MAGNETIC_CLAIMS", str(tmp_path / "claims.sqlite"))
+    problem = MagneticArena()
+    store = Store(
+        tmp_path / "state.sqlite",
+        Config.load(Path("configs/league.yaml")),
+        problem,
+        False,
+    )
+    worker = Turn(store, store.claim(), False)
+    ticket = problem.claims.submit(GOOD)
+    note = dict(
+        title="Known bounds",
+        kind="mathematics",
+        summary="Check the exact statement",
+        markdown="Derivation",
+        certificate=ticket["id"],
+    )
+    with pytest.raises(ValueError, match="Unverified"):
+        asyncio.run(worker.call("notes_write", note))
+
+    async def accept(statement, proof):
+        assert statement == GOOD.goal() and proof == GOOD.proof
+
+    monkeypatch.setattr(lean, "certify", accept)
+    asyncio.run(problem.claims.process())
+    asyncio.run(worker.call("notes_write", note))
+    result = store.snapshot()["research"]["notes"][0]["evidence"]
+    assert result["statement"] == dict(lemma=GOOD.lemma)
+    assert result["category"] == "lemma"
+    assert result["id"] == ticket["id"]
+    assert "proof" not in result

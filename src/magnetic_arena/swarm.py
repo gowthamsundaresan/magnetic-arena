@@ -68,6 +68,18 @@ class MagneticArena(Problem):
             + (self.claims.instructions if self.claims else "")
         )
 
+    def certificate(self, reference):
+        from .claims import Ticket
+
+        if not self.claims:
+            raise ValueError("No proof registry configured")
+        result = self.claims.status(Ticket(id=reference))
+        if not result["verified"]:
+            raise ValueError("Unverified proof")
+        return {
+            key: result[key] for key in ("id", "category", "statement", "source_sha256")
+        }
+
     def presentation(self):
         return Presentation(
             title="Steerable field minimum",

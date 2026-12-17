@@ -4,19 +4,34 @@ standings: run
 research:
   directions:
     - >-
+      Start from Wang et al. doi:10.1063/5.0306597 and https://pmc.ncbi.nlm.nih.gov/articles/PMC13639875/.
       Search magnetic hyperthermia and magnetic particle imaging for nonlinear
       gradients that shape a spherical field-free region. Test whether coaxial
       rings can reproduce the shape while preserving coverage at every shift.
     - >-
+      Inspect https://www.journal.iwmpi.org/index.php/iwmpi/article/view/726 and doi:10.1002/aisy.202400017.
       Find selection-field generators for magnetic particle imaging that optimize
       coil geometry, power and field-free point steering. Compare inverse design
       methods under equal copper and the per-setting loss limit. Recompute spill
       before comparing adapted designs.
     - >-
+      Start from doi:10.1103/PhysRevA.106.053110. Follow forward citations.
       Search magnetic trapping and magnetostatic inverse design for performance
       bounds under power constraints. Check whether local gradient or curvature
       bounds imply a volume bound across three settings with shared coils.
       Give a checkable derivation or a counterexample.
+    - >-
+      Check https://www.journal.iwmpi.org/index.php/iwmpi/article/download/40/77 and citing work
+      for secondary low-field regions under matched local gradients. Compare the entire
+      cylinder at fixed coverage. Separate known failure modes from new quantitative tests.
+    - >-
+      Search robust inverse design for deliberately offset zeros and sensitivity to
+      positioning error. Match geometry, power and optimizer effort. Compare every
+      target shift and the audit grid before proposing a general principle.
+    - >-
+      Search patents and publications for static low-field selectors, including
+      WO2026112167A1 paragraph 0238. Compare response curves, endpoints and assumptions.
+      Never equate the synthetic selector with biological activity or clinical efficacy.
 limits:
   teams: 100
   agents: 200
@@ -37,6 +52,16 @@ roles:
   Optimizer: Tune current vectors with scan and replay. Check every position.
   Analyst: Identify active constraints and test numerical robustness.
 teams:
+  - name: Quartz
+    focus: Derive an independent design from the rules and primary sources. Record a falsifiable starting prediction and first candidate before consulting previous runs.
+    members:
+      - {role: Physicist, model: codex}
+      - {role: Analyst, model: claude}
+  - name: Prism
+    focus: Start from an independent optimization approach. Log the initial algorithm and a candidate before inspecting earlier runs. Compare later under matched compute.
+    members:
+      - {role: Optimizer, model: claude}
+      - {role: Analyst, model: codex}
   - name: Axis
     focus: Find the best symmetric pair and quantify the benefit of extra rings.
     members:
@@ -62,3 +87,19 @@ teams:
     members:
       - {role: Optimizer, model: claude}
       - {role: Physicist, model: codex}
+
+  - name: Limits
+    focus: Derive unconditional whole-volume bounds. Identify and discharge the missing assumptions of conditional results using the exact benchmark.
+    members:
+      - {role: Physicist, model: codex}
+      - {role: Analyst, model: claude}
+  - name: Control
+    focus: Reproduce strong conventional optimization baselines under matched evaluation budgets. Check shifts and both grids and distinguish numerical evidence from proofs.
+    members:
+      - {role: Optimizer, model: codex}
+      - {role: Analyst, model: claude}
+  - name: Audit
+    focus: Seek counterexamples and prior art for important claims. Reproduce key comparisons independently. Reject unsupported novelty and inspect numerical sensitivity.
+    members:
+      - {role: Analyst, model: codex}
+      - {role: Physicist, model: claude}
