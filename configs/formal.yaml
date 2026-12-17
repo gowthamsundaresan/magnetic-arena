@@ -1,0 +1,33 @@
+name: Magnetic Arena proofs
+problem: magnetic-arena-lean
+standings: run
+limits:
+  teams: 100
+  agents: 200
+  turns: unlimited
+  parallel: unlimited
+  evaluations: 1
+  evaluation_cpus: 2
+  evaluation_memory_mb: 8192
+  evaluation_timeout_seconds: 1200
+  interval_seconds: 30
+  timeout_seconds: 300
+models:
+  codex: {harness: codex, id: gpt-6.3-astra}
+  claude: {harness: claude, id: claude-opus-5-5}
+supervisor: codex
+roles:
+  Physicist: Derive inequalities from the exact field and grid definitions. Share proofs and counterexamples.
+  Optimizer: Search feasible designs and construct rigorous bounds on their spill and coverage.
+  Formalizer: Construct Lean proofs with the team. Check the exact goal, report failed premises and submit only complete proofs.
+teams:
+  - name: Axis
+    focus: Derive and prove a global lower bound across all admissible arrays.
+    members:
+      - {role: Physicist, model: claude}
+      - {role: Formalizer, model: codex}
+  - name: Aperture
+    focus: Find designs with checkable upper bounds and preserve the best proven lower bound.
+    members:
+      - {role: Optimizer, model: codex}
+      - {role: Formalizer, model: claude}
