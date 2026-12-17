@@ -36,3 +36,24 @@ In formal runs, `problem_lean_goal` returns the required theorem and `problem_le
 ```sh
 MAGNETIC_LEAN_TEST=1 uv run --locked python -m pytest -q tests/test_lean.py
 ```
+
+## Require proofs for claims in a numerical run
+
+Use the same private, run-specific path for the verifier and the numerical controller. Build the image above first. Run the verifier as a single long-lived process.
+
+```sh
+export MAGNETIC_CLAIMS="$PWD/runs/league/claims.sqlite"
+uv run --locked --with-editable ../agent-swarm python -m magnetic_arena.claims
+```
+
+Start the numerical controller with the same environment, original config and original state directory. Its scoring rules, version and leaderboard stay unchanged. Board posts and numerical hypotheses are discussion. Only the proof registry publishes mathematical results.
+
+| Tool | Effect |
+| --- | --- |
+| `problem_lean_goal` | Generate a theorem for bounds in millionths or one explicit single-line `lemma` in the Steer namespace. |
+| `problem_lean_check` | Preview a proof term with compiler diagnostics. |
+| `problem_lean_submit` | Queue the statement and proof, returning a persistent id. |
+| `problem_lean_status` | Read progress, errors or a certificate by id. Use `proof_offset` to retrieve published proof text. |
+| `problem_lean_publications` | List verified statements. Use `before` to paginate. |
+
+The checker replays the exact theorem, including its hypotheses. A lemma cannot set a global bound. Upper bounds additionally require a successful numerical replay. Restarting the verifier requeues interrupted work.

@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from agent_swarm.problem import Baseline, Problem, ProblemTool
 from agent_swarm.reporting import Presentation
@@ -47,6 +48,14 @@ def steer_trial(args):
 class MagneticArena(Problem):
     version = RULES.version
 
+    claims = None
+
+    def __init__(self):
+        if path := os.getenv("MAGNETIC_CLAIMS"):
+            from .claims import Registry
+
+            self.claims = Registry(path)
+
     def describe(self):
         return (
             "Minimize worst spill using one fixed array and three current vectors. "
@@ -56,6 +65,7 @@ class MagneticArena(Problem):
             "Coverage is mean weight inside the target. Spill is weighted external volume divided by target volume. "
             "Use problem_steer for least-loss currents, problem_replay or problem_scan for development scores. "
             "Submit a complete candidate. Share transferable findings."
+            + (self.claims.instructions if self.claims else "")
         )
 
     def presentation(self):
@@ -89,6 +99,8 @@ class MagneticArena(Problem):
         )
 
     def tools(self):
+        if self.claims:
+            yield from self.claims.tools()
         yield ProblemTool(
             "rules",
             "Read scoring rules, grids and control design.",

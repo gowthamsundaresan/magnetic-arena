@@ -145,7 +145,10 @@ def compile_command(module, export=False):
 
 
 async def preview(entry):
-    source = statement(entry) + entry["proof"]
+    return await preview_source(statement(entry) + entry["proof"])
+
+
+async def preview_source(source):
     try:
         async with asyncio.timeout(20):
             await run_box(compile_command("Solution"), source)
@@ -168,9 +171,20 @@ async def verify(entry):
             raise ValueError(
                 "League replay fails feasibility or the claimed upper bound"
             )
+    await certify(theorem, entry["proof"])
+    return dict(
+        verified=True,
+        lower_ppm=entry["lower_ppm"],
+        upper_ppm=entry["upper_ppm"],
+        league_spill=score["worst_spill"] if score else None,
+        theorem_sha256=hashlib.sha256(theorem.encode()).hexdigest(),
+    )
+
+
+async def certify(theorem, proof):
     with tempfile.TemporaryDirectory() as root:
         path = Path(root)
-        for module, term in [("Solution", entry["proof"]), ("Challenge", "by sorry")]:
+        for module, term in [("Solution", proof), ("Challenge", "by sorry")]:
             with (path / module).open("wb") as target:
                 await run_box(
                     compile_command(module, True), theorem + term, export=target
@@ -199,13 +213,6 @@ async def verify(entry):
         c["judgement"] != "success" for c in checks
     ):
         raise ValueError("Lean rejected the certificate")
-    return dict(
-        verified=True,
-        lower_ppm=entry["lower_ppm"],
-        upper_ppm=entry["upper_ppm"],
-        league_spill=score["worst_spill"] if score else None,
-        theorem_sha256=hashlib.sha256(theorem.encode()).hexdigest(),
-    )
 
 
 def main():
