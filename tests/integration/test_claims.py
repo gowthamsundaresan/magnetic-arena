@@ -164,3 +164,20 @@ def test_real_lemma_and_rejected_bound(tmp_path):
     assert store.status(Ticket(id=2))["state"] == "rejected"
     (pub,) = store.publications(Publications())
     assert pub["statement"] == dict(lemma=valid.lemma)
+
+
+@given(st.integers(0, 100000000))
+def test_lemma_never_counts_as_a_global_bound(value):
+    claim = Proposition(lemma=f"False → Lower ({value} / 1000000)")
+    assert claim.category() == "lemma"
+    assert claim.lemma in claim.goal()
+    assert Proposition(lower_ppm=value).category() == "lower"
+
+
+def test_only_equal_certified_bounds_can_establish_optimality():
+    from magnetic_arena.benchmark import reference
+
+    data = dict(design=reference(), upper_ppm=4317000)
+    assert Proposition(**data).category() == "upper"
+    assert Proposition(**data, lower_ppm=1).category() == "interval"
+    assert Proposition(**data, lower_ppm=4317000).category() == "optimum"

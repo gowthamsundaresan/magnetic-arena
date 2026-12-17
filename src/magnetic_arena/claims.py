@@ -22,6 +22,15 @@ class Proposition(Request):
     upper_ppm: int | None = None
     design: dict | None = None
 
+    def category(self):
+        if self.lemma is not None:
+            return "lemma"
+        if self.upper_ppm is None:
+            return "lower"
+        if self.lower_ppm == self.upper_ppm:
+            return "optimum"
+        return "interval" if self.lower_ppm else "upper"
+
     def goal(self):
         if self.lemma is None:
             if self.lower_ppm is None and self.upper_ppm is None:
@@ -152,6 +161,7 @@ class Registry:
                 raise ValueError("Invalid publication")
             result.update(
                 verified=True,
+                category=entry.category(),
                 statement=entry.model_dump(exclude={"proof"}, exclude_none=True),
                 source_sha256=row["digest"],
                 certificate=certificate,
