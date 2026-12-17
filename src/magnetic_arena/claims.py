@@ -94,7 +94,7 @@ class Registry:
         "Use problem_lean_goal with lemma (one explicit Lean proposition over Steer) or lower_ppm / upper_ppm and design. "
         "Try problem_lean_check for compiler feedback, then problem_lean_submit with the same fields and proof. "
         "Check problem_lean_status by id on a later turn. Cite the published id and exact statement including hypotheses. "
-        "Never infer a global bound from a conditional lemma. Numerical submissions are unchanged."
+        "Never infer a global bound from a conditional lemma. For notes_write use kind=mathematics and certificate=<verified id>. Only the exact returned statement is certified, never the surrounding text. Use kind=conjecture for open assumptions. Numerical submissions are unchanged."
     )
 
     def __init__(self, path):

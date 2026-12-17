@@ -1,5 +1,9 @@
 name: Checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -16,13 +20,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gowthamsundaresan/agent-swarm
-          ref: d836d7321e803bb280d5e742fe30483d2daa98f3
+          ref: aeb785c82b8a3bc0276f0902d2601eadd4c13c1b
           path: .swarm/controller
           persist-credentials: false
       - run: uv run --locked --with-editable .swarm/controller python -m pytest -q tests/integration
       - run: uv run --locked --with-editable .swarm/controller swarm check configs/league.yaml
   lean-replay:
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -35,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gowthamsundaresan/agent-swarm
-          ref: d836d7321e803bb280d5e742fe30483d2daa98f3
+          ref: aeb785c82b8a3bc0276f0902d2601eadd4c13c1b
           path: .swarm/controller
           persist-credentials: false
       - run: docker build --platform linux/amd64 -t magnetic-lean:4.37.0 - < formal/Dockerfile

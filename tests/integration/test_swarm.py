@@ -86,4 +86,4 @@ def test_league_research_assignments(tmp_path):
             assert actor["literature"] in text
             assigned.append(actor["literature"])
     assert assigned == cfg.research.directions
-    assert len(assigned) == 3
+    assert len(assigned) == 6
